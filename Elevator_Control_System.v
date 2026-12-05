@@ -39,7 +39,7 @@ module Elevator_System_Design(
     wire [7:0] left_disp_i;
     wire [7:0] right_disp_i;
 
-    Lab5_4 core (
+    Elevator_Core (
         .CLK           (CLK),
         .RSTN          (RSTN),
         .OPEN          (OPEN),
