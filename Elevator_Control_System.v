@@ -19,18 +19,18 @@
 
 
 module Elevator_System_Design(
-    input  CLK,       // 100MHz 系統主時脈輸入
-    input  RSTN,      // 非同步低準位重置訊號，按下為 0
-    input  OPEN,      // 手動開門按鈕輸入
-    input  CLOSE,     // 手動關門按鈕輸入
-    input  UP,        // 1樓外部向上呼叫按鈕輸入
-    input  DOWN,      // 2樓外部向下呼叫按鈕輸入
+    input  CLK,       // 100MHz
+    input  RSTN,      // active-low reset
+    input  OPEN,      
+    input  CLOSE,     
+    input  UP,        // 1F hall call
+    input  DOWN,      // 2F hall call
     input  ENTER,     // 內部樓層選擇確認按鈕輸入
-    input  ELE_IN,    // 內部樓層選擇開關 (1=2樓, 0=1樓)
+    input  ELE_IN,    // 0 = 1F, 1 = 2F
     output [3:0] LEFTEN,        
     output [3:0] RIGHTEN,       
-    output [7:0] LEFT_DISPLAY,  // 接到實體板子的左側七段資料 (板子為 Active High，1=該段點亮)
-    output [7:0] RIGHT_DISPLAY, // 接到實體板子的右側七段資料 (板子為 Active High，1=該段點亮)
+    output [7:0] LEFT_DISPLAY,  
+    output [7:0] RIGHT_DISPLAY, 
     output [15:0] LED           
 
     // FSM module output
@@ -63,36 +63,36 @@ module Elevator_System_Design(
 endmodule
 
 // ============================================================================
-// Elevator_Core (訊號皆為 Active High)
+// Elevator_Core ( Active High)
 // ============================================================================
 module Elevator_Core(
-    input CLK,       // 100MHz 系統主時脈輸入
-    input RSTN,      
-    input OPEN,      // 手動開門按鈕輸入
-    input CLOSE,     // 手動關門按鈕輸入
-    input UP,        // 1樓外部向上呼叫按鈕輸入
-    input DOWN,      // 2樓外部向下呼叫按鈕輸入
-    input ENTER,     // 內部樓層選擇確認按鈕輸入
-    input ELE_IN,    // 內部樓層選擇開關 (1=2樓, 0=1樓)
+    input CLK,       // 100MHz
+    input RSTN,      // active-low
+    input OPEN,      
+    input CLOSE,     
+    input UP,        // 1F 外部向上
+    input DOWN,      // 2F 外部向下
+    input ENTER,     // door selection confirmation
+    input ELE_IN,    // 0 = 1F, 1 = 2F
     output reg [3:0] LEFTEN,       
     output reg [3:0] RIGHTEN,      
     output reg [7:0] LEFT_DISPLAY, 
     output reg [7:0] RIGHT_DISPLAY,
-    output [15:0] LED              // 16 顆 LED 輸出 (LED[15:2]門, LED[1:0]請求)
+    output [15:0] LED              // LED[15:2] door, LED[1:0] outer request)
 );
 
-    reg [26:0] cnt_1hz;  // 27位元計數器，用於產生 1Hz 訊號
-    reg [25:0] cnt_2hz;  // 26位元計數器，用於產生 2Hz 訊號
-    reg [16:0] cnt_1khz; // 17位元計數器，用於產生 1kHz 訊號
-    reg clk_1hz;         // 1Hz 時脈狀態暫存器
-    reg clk_2hz;         // 2Hz 時脈狀態暫存器
-    reg clk_1khz;        // 1kHz 時脈狀態暫存器
+    reg [26:0] cnt_1hz;  // 每 1 秒翻轉一次 → 週期 2 秒 (樓層移動)
+    reg [25:0] cnt_2hz;  // 2Hz, 門的動畫和等待時間
+    reg [16:0] cnt_1khz; // 1kHz, 7-segment scan
+    reg clk_1hz;         
+    reg clk_2hz;         
+    reg clk_1khz;        
 
     always @(posedge CLK or negedge RSTN) begin
         if (!RSTN) begin
             cnt_1hz <= 0;
             clk_1hz <= 0;
-        end else if (cnt_1hz == 99999999) begin // 數到 100M-1，經過 1 秒 -> 樓層移動時間 2 秒
+        end else if (cnt_1hz == 99999999) begin // 經過 1 秒 -> 樓層移動時間 2 秒
             cnt_1hz <= 0;
             clk_1hz <= ~clk_1hz;
         end else begin
