@@ -1,17 +1,15 @@
 `timescale 1ns / 1ps
 //////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
+// Company:        National Central University, Dept. of Communication Engineering
+// Engineer:       Ariel Liu
 // 
-// Create Date: 2026/09/03 11:56:07
-// Design Name: 
-// Module Name: Elevator_System_Design
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
+// Create Date:    2026/09/03
+// Design Name:    FPGA-Based Elevator Control System
+// Module Name:    Elevator_System_Design (top), Elevator_Core (core FSM)
+// Target Devices: EGO1 (Xilinx Artix-7 XC7A35T-1CSG324C)
+// Tool Versions:  Vivado 2019.1
 // 
-// Dependencies: 
+// Dependencies: None (self-contained; 100 MHz system clock on board)
 // 
 // Revision:
 // Revision 0.01 - File Created
@@ -21,22 +19,21 @@
 
 
 module Elevator_System_Design(
-    input  CLK,       // 100MHz ¨t²Î¥D®É¯ß¿é¤J
-    input  RSTN,      // «D¦P¨B§C·Ç¦ì­«¸m°T¸¹¡A«ö¤U¬° 0
-    input  OPEN,      // ¤â°Ê¶}ªù«ö¶s¿é¤J
-    input  CLOSE,     // ¤â°ÊÃöªù«ö¶s¿é¤J
-    input  UP,        // 1¼Ó¥~³¡¦V¤W©I¥s«ö¶s¿é¤J
-    input  DOWN,      // 2¼Ó¥~³¡¦V¤U©I¥s«ö¶s¿é¤J
-    input  ENTER,     // ¤º³¡¼Ó¼h¿ï¾Ü½T»{«ö¶s¿é¤J
-    input  ELE_IN,    // ¤º³¡¼Ó¼h¿ï¾Ü¶}Ãö (1=2¼Ó, 0=1¼Ó)
-    output [3:0] LEFTEN,        // ±µ¨ì¹êÅéªO¤lªº¥ª°¼¤C¬q­P¯à (ªO¤l¬° Active High¡A1=­P¯à)
-    output [3:0] RIGHTEN,       // ±µ¨ì¹êÅéªO¤lªº¥k°¼¤C¬q­P¯à (ªO¤l¬° Active High¡A1=­P¯à)
-    output [7:0] LEFT_DISPLAY,  // ±µ¨ì¹êÅéªO¤lªº¥ª°¼¤C¬q¸ê®Æ (ªO¤l¬° Active High¡A1=¸Ó¬qÂI«G)
-    output [7:0] RIGHT_DISPLAY, // ±µ¨ì¹êÅéªO¤lªº¥k°¼¤C¬q¸ê®Æ (ªO¤l¬° Active High¡A1=¸Ó¬qÂI«G)
-    output [15:0] LED           // ¤@¯ë LED¡AEGO1 ¤W¬° Active High¡A¤£»İ¤Ï¬Û
-);
+    input  CLK,       // 100MHz ç³»çµ±ä¸»æ™‚è„ˆè¼¸å…¥
+    input  RSTN,      // éåŒæ­¥ä½æº–ä½é‡ç½®è¨Šè™Ÿï¼ŒæŒ‰ä¸‹ç‚º 0
+    input  OPEN,      // æ‰‹å‹•é–‹é–€æŒ‰éˆ•è¼¸å…¥
+    input  CLOSE,     // æ‰‹å‹•é—œé–€æŒ‰éˆ•è¼¸å…¥
+    input  UP,        // 1æ¨“å¤–éƒ¨å‘ä¸Šå‘¼å«æŒ‰éˆ•è¼¸å…¥
+    input  DOWN,      // 2æ¨“å¤–éƒ¨å‘ä¸‹å‘¼å«æŒ‰éˆ•è¼¸å…¥
+    input  ENTER,     // å…§éƒ¨æ¨“å±¤é¸æ“‡ç¢ºèªæŒ‰éˆ•è¼¸å…¥
+    input  ELE_IN,    // å…§éƒ¨æ¨“å±¤é¸æ“‡é–‹é—œ (1=2æ¨“, 0=1æ¨“)
+    output [3:0] LEFTEN,        
+    output [3:0] RIGHTEN,       
+    output [7:0] LEFT_DISPLAY,  // æ¥åˆ°å¯¦é«”æ¿å­çš„å·¦å´ä¸ƒæ®µè³‡æ–™ (æ¿å­ç‚º Active Highï¼Œ1=è©²æ®µé»äº®)
+    output [7:0] RIGHT_DISPLAY, // æ¥åˆ°å¯¦é«”æ¿å­çš„å³å´ä¸ƒæ®µè³‡æ–™ (æ¿å­ç‚º Active Highï¼Œ1=è©²æ®µé»äº®)
+    output [15:0] LED           
 
-    // ®Ö¤ß FSM ¼Ò²Õªº¿é¥X (¤º³¡ºû«ù Active High ©w¸q¡A²Å¦X³W®æ¤å¦r±Ô­z)
+    // FSM module output
     wire [3:0] leften_i;
     wire [3:0] righten_i;
     wire [7:0] left_disp_i;
@@ -55,11 +52,9 @@ module Elevator_System_Design(
         .RIGHTEN       (righten_i),
         .LEFT_DISPLAY  (left_disp_i),
         .RIGHT_DISPLAY (right_disp_i),
-        .LED           (LED)          // LED ª½±µ±µ¥X¥h¡A¤£¤Ï¬Û
+        .LED           (LED)          
     );
-
-    // ªO¤l½T»{¬° Active High¡A®Ö¤ß¼Ò²Õ¿é¥X¥»¨­´N¬O Active High¡A
-    // ¦]¦¹¤C¬qÅã¥Ü¾¹°T¸¹ª½±µ passthrough¡A¤£¦A°µ¤Ï¬Û
+    
     assign LEFTEN        = leften_i;
     assign RIGHTEN       = righten_i;
     assign LEFT_DISPLAY  = left_disp_i;
@@ -67,38 +62,37 @@ module Elevator_System_Design(
 
 endmodule
 
-
 // ============================================================================
-// Lab5_4 (®Ö¤ß¹q±è±±¨îÅŞ¿è¡A¤º³¡°T¸¹¬Ò¬° Active High)
+// Elevator_Core (è¨Šè™Ÿçš†ç‚º Active High)
 // ============================================================================
-module Lab5_4(
-    input CLK,       // 100MHz ¨t²Î¥D®É¯ß¿é¤J
-    input RSTN,      // «D¦P¨B§C·Ç¦ì­«¸m°T¸¹¡A«ö¤U¬° 0
-    input OPEN,      // ¤â°Ê¶}ªù«ö¶s¿é¤J
-    input CLOSE,     // ¤â°ÊÃöªù«ö¶s¿é¤J
-    input UP,        // 1¼Ó¥~³¡¦V¤W©I¥s«ö¶s¿é¤J
-    input DOWN,      // 2¼Ó¥~³¡¦V¤U©I¥s«ö¶s¿é¤J
-    input ENTER,     // ¤º³¡¼Ó¼h¿ï¾Ü½T»{«ö¶s¿é¤J
-    input ELE_IN,    // ¤º³¡¼Ó¼h¿ï¾Ü¶}Ãö (1=2¼Ó, 0=1¼Ó)
-    output reg [3:0] LEFTEN,       // ¥ª°¼¤C¬qÅã¥Ü¾¹­P¯à±±¨î (Active High)
-    output reg [3:0] RIGHTEN,      // ¥k°¼¤C¬qÅã¥Ü¾¹­P¯à±±¨î (Active High)
-    output reg [7:0] LEFT_DISPLAY, // ¥ª°¼¤C¬qÅã¥Ü¾¹ 8 ¬q¸ê®Æ (Active High)
-    output reg [7:0] RIGHT_DISPLAY,// ¥k°¼¤C¬qÅã¥Ü¾¹ 8 ¬q¸ê®Æ (Active High)
-    output [15:0] LED              // 16 Áû LED ¿é¥X (LED[15:2]ªù, LED[1:0]½Ğ¨D)
+module Elevator_Core(
+    input CLK,       // 100MHz ç³»çµ±ä¸»æ™‚è„ˆè¼¸å…¥
+    input RSTN,      
+    input OPEN,      // æ‰‹å‹•é–‹é–€æŒ‰éˆ•è¼¸å…¥
+    input CLOSE,     // æ‰‹å‹•é—œé–€æŒ‰éˆ•è¼¸å…¥
+    input UP,        // 1æ¨“å¤–éƒ¨å‘ä¸Šå‘¼å«æŒ‰éˆ•è¼¸å…¥
+    input DOWN,      // 2æ¨“å¤–éƒ¨å‘ä¸‹å‘¼å«æŒ‰éˆ•è¼¸å…¥
+    input ENTER,     // å…§éƒ¨æ¨“å±¤é¸æ“‡ç¢ºèªæŒ‰éˆ•è¼¸å…¥
+    input ELE_IN,    // å…§éƒ¨æ¨“å±¤é¸æ“‡é–‹é—œ (1=2æ¨“, 0=1æ¨“)
+    output reg [3:0] LEFTEN,       
+    output reg [3:0] RIGHTEN,      
+    output reg [7:0] LEFT_DISPLAY, 
+    output reg [7:0] RIGHT_DISPLAY,
+    output [15:0] LED              // 16 é¡† LED è¼¸å‡º (LED[15:2]é–€, LED[1:0]è«‹æ±‚)
 );
 
-    reg [26:0] cnt_1hz;  // 27¦ì¤¸­p¼Æ¾¹¡A¥Î©ó²£¥Í 1Hz °T¸¹
-    reg [25:0] cnt_2hz;  // 26¦ì¤¸­p¼Æ¾¹¡A¥Î©ó²£¥Í 2Hz °T¸¹
-    reg [16:0] cnt_1khz; // 17¦ì¤¸­p¼Æ¾¹¡A¥Î©ó²£¥Í 1kHz °T¸¹
-    reg clk_1hz;         // 1Hz ®É¯ßª¬ºA¼È¦s¾¹
-    reg clk_2hz;         // 2Hz ®É¯ßª¬ºA¼È¦s¾¹
-    reg clk_1khz;        // 1kHz ®É¯ßª¬ºA¼È¦s¾¹
+    reg [26:0] cnt_1hz;  // 27ä½å…ƒè¨ˆæ•¸å™¨ï¼Œç”¨æ–¼ç”¢ç”Ÿ 1Hz è¨Šè™Ÿ
+    reg [25:0] cnt_2hz;  // 26ä½å…ƒè¨ˆæ•¸å™¨ï¼Œç”¨æ–¼ç”¢ç”Ÿ 2Hz è¨Šè™Ÿ
+    reg [16:0] cnt_1khz; // 17ä½å…ƒè¨ˆæ•¸å™¨ï¼Œç”¨æ–¼ç”¢ç”Ÿ 1kHz è¨Šè™Ÿ
+    reg clk_1hz;         // 1Hz æ™‚è„ˆç‹€æ…‹æš«å­˜å™¨
+    reg clk_2hz;         // 2Hz æ™‚è„ˆç‹€æ…‹æš«å­˜å™¨
+    reg clk_1khz;        // 1kHz æ™‚è„ˆç‹€æ…‹æš«å­˜å™¨
 
     always @(posedge CLK or negedge RSTN) begin
         if (!RSTN) begin
             cnt_1hz <= 0;
             clk_1hz <= 0;
-        end else if (cnt_1hz == 99999999) begin // ¼Æ¨ì 100M-1¡A¥Nªí¸g¹L 1.0 ¬í (¥b¶g´Á) -> §¹¾ã¶g´Á 2.0 ¬í¡A¼Ó¼h²¾°Ê®É¶¡ÅÜ¬° 2 ¬í
+        end else if (cnt_1hz == 99999999) begin // æ•¸åˆ° 100M-1ï¼Œç¶“é 1 ç§’ -> æ¨“å±¤ç§»å‹•æ™‚é–“ 2 ç§’
             cnt_1hz <= 0;
             clk_1hz <= ~clk_1hz;
         end else begin
@@ -284,11 +278,7 @@ module Lab5_4(
                         clr_f1_in <= 1;
                     end
                 end
-
-                // ------------------------------------------------------------
-                // [FIX 1] ¦Û°ÊÃöªù­p®É¡Gdoor_wait_cnt ±q 0 ¼Æ¨ì 5 ­è¦n¬O
-                // 6 ­Ó tick = 3.0 ¬í¡C­ì¥»¼g ==6 ·|¦hµ¥¤@©çÅÜ¦¨ 3.5 ¬í¡C
-                // ------------------------------------------------------------
+                
                 S_DOOR: begin
                     if (tick_2hz) begin
                         if (door_is_opening) begin
@@ -322,12 +312,7 @@ module Lab5_4(
                         door_wait_cnt <= 0;
                     end
 
-                    // ------------------------------------------------------------
-                    // [FIX 2] ªù¤w¸g¥ş¶} (door_progress==7) ®É¦A«ö OPEN ¤£À³¸Ó
-                    // °µ¥ô¦ó¨Æ¡A§_«h door_is_opening ·|¥d¦b 1 ¦ı door_progress
-                    // ¤w¸g¬O 7¡A¥Ã»·¤£·|¦A©¹¤U¨«¡A¾É­Pªù¥d¦º¥´¤£¶}¤]Ãö¤£¤F¡C
-                    // ------------------------------------------------------------
-                    if (open_pulse && door_progress != 7) begin    // FIX: ¥[¤W±ø¥ó
+                    if (open_pulse && door_progress != 7) begin    // FIX: åŠ ä¸Šæ¢ä»¶
                         door_is_closing <= 0;
                         door_is_opening <= 1;
                         door_wait_cnt <= 0;
@@ -384,13 +369,6 @@ module Lab5_4(
     localparam CHAR_1 = 8'b00000110;
     localparam CHAR_2 = 8'b01011011;
 
-    // ------------------------------------------------------------
-    // [FIX 3] LEFTEN ªº¹êÅé±µ½u (¨Ì EGo1 ©x¤è¤â¥U DN0_K1~K4 ¹ïÀ³
-    // G2/C2/C1/H1 = LEFTEN[0..3]) ¸g¤ñ¹ï«á¡Abit0(K1) ¨ä¹ê±µªº¬O³Ì
-    // ¥ªÃä¨ºÁû¼Æ¦ìºŞ¡Bbit3(K4) ±µªº¤~¬O³Ì¥kÃä¡A¸ò­ì¥»°²³]¤è¦V¬Û¤Ï¡C
-    // ³o¸Ì§â¨C­Ó scan_cnt case ÂI«Gªº one-hot bit ¥ª¥k¹ï½Õ¡A
-    // ¤º®e (P/o/t/S) §¹¥ş¤£¥Î°Ê¡Aµe­±´N·|±q "PotS" ÅÜ¦^ "Stop"¡C
-    // ------------------------------------------------------------
     always @(*) begin
         LEFTEN = 4'b0000;
         LEFT_DISPLAY = CHAR_BLANK;
@@ -424,8 +402,6 @@ module Lab5_4(
         endcase
     end
 
-    // RIGHTEN ±µ½u (DN1_K1~K4 ¹ïÀ³ G1/F1/E1/G6) ¸ò LEFTEN §¹¥ş¹ïºÙ¡A
-    // ©Ò¥H¦P¼Ë§â one-hot bit ¥ª¥k¹ï½Õ¡A¤º®e¤£ÅÜ¡C
     always @(*) begin
         RIGHTEN = 4'b0000;
         RIGHT_DISPLAY = CHAR_BLANK;
